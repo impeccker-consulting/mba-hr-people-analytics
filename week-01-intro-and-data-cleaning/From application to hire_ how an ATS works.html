@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From application to hire: how an ATS works</title>
+<meta name="claude:search" content="An interactive classroom simulator of an Applicant Tracking System. Students move a fictional candidate through the hiring pipeline, watch the funnel and recruiting metrics build, test screening rules on sample applicants, and see the handover to an HRIS and People Analytics.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f8;--card:#fff;--ink:#14263d;--mut:#526479;--line:#cbd6e2;--blue:#2456d6;--teal:#0b7a6e;--red:#b83232;--tint:#e7eefc;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1927;--card:#182537;--ink:#e8eef6;--mut:#a3b4c8;--line:#31445c;--blue:#82a6ff;--teal:#4cc9b8;--red:#ff8b8b;--tint:#203252;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1927;--card:#182537;--ink:#e8eef6;--mut:#a3b4c8;--line:#31445c;--blue:#82a6ff;--teal:#4cc9b8;--red:#ff8b8b;--tint:#203252;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 48px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:0 0 10px}
+h1{font-size:clamp(28px,4.5vw,46px);font-weight:800}h2{font-size:25px;margin-top:40px}
+p{margin:0 0 12px;max-width:75ch}
+button{font:600 16px 'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 13px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0;align-items:center}
+.panel{background:var(--card);border-left:6px solid var(--blue);padding:16px;border-radius:4px}
+.bar{margin:6px auto;background:var(--blue);color:var(--bg);text-align:center;padding:7px 4px;border-radius:4px;white-space:nowrap;font-weight:600;transition:width .6s,opacity .6s}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+td,th{border:1px solid var(--line);padding:8px 10px;text-align:left}
+select{font:inherit;background:var(--card);color:var(--ink);padding:4px}
+.ok{color:var(--teal);font-weight:600}.no{color:var(--red);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>From application to hire</h1>
+<p>An <strong>Applicant Tracking System (ATS)</strong> manages recruitment as a workflow: it holds job openings and candidate records, moves people through stages, and time-stamps every step. Those time stamps and outcomes become recruitment analytics.</p>
+
+<h2>Follow Arjun through the hiring pipeline</h2>
+<p>Choose a stage. Arjun and all figures are fictional.</p>
+<div class="row" id="steps"></div>
+<div class="panel" id="info" aria-live="polite"></div>
+<h2>The funnel builds as you go</h2>
+<div id="funnel"></div>
+<p id="metric"></p>
+
+<h2>Screening lab: you set the rules</h2>
+<p>ATS tools can filter or rank applicants. Change the rules and see who gets through. “Later rating” is a teaching device: in real life you never learn how rejected people would have performed.</p>
+<div class="row">
+<label><input type="checkbox" id="sql" checked> Must list SQL</label>
+<label><input type="checkbox" id="mba"> Must have an MBA</label>
+<label>Minimum experience <select id="yrs"><option>0</option><option>2</option><option selected>3</option><option>5</option></select> years</label>
+<label><input type="checkbox" id="gap"> Reject career gaps</label>
+</div>
+<div class="scroll"><table id="tbl"></table></div>
+<p id="verdict" aria-live="polite" style="margin-top:10px"></p>
+
+<h2>Where the ATS data goes next</h2>
+<div class="scroll"><table>
+<tr><th>System</th><th>What it holds</th><th>Question it helps answer</th></tr>
+<tr><td>ATS</td><td>Applications, stages, dates, sources, offers</td><td>Where is hiring slow or losing people?</td></tr>
+<tr><td>HRIS</td><td>The hired person’s employee record</td><td>Who joined, stayed, grew or left?</td></tr>
+<tr><td>People Analytics</td><td>Both, linked by candidate and employee ID</td><td>Which sources and selection methods predict performance and retention?</td></tr>
+</table></div>
+
+<h2>Discuss in class</h2>
+<ol>
+<li>Which screening rule in your organisation might be rejecting good people?</li>
+<li>Time to fill falls but first-year exits rise. Has hiring improved?</li>
+<li>What should a candidate be told when software screens their application, and who checks it for bias?</li>
+</ol>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S=[
+['Open job','Day 0','A manager raises a requisition for one data analyst. Finance and HR approve it.','Requisition ID, role, budget, approval date'],
+['Apply','Day 1 to 14','The job is posted. Arjun applies through an employee referral, one of 200 applicants. The system reads his CV into fields.','Candidate profile, source, consent, application date'],
+['Screen','Day 18','Rules and a recruiter’s review shortlist 40 people, including Arjun.','Screening answers, status, reason for rejection'],
+['Interview','Day 25','12 candidates are interviewed. Panel members score Arjun on the same criteria as others.','Interview slots, scorecards, feedback'],
+['Offer','Day 35','Two offers go out, the second after the first is declined. Arjun accepts.','Offer terms, approval, accept or decline reason'],
+['Hand over to HRIS','Day 42','Arjun joins. His data moves to the HRIS, where he receives an employee ID.','Hire date, employee ID linked to candidate ID']];
+const F=[['Applicants',200,100],['Shortlisted',40,72],['Interviewed',12,52],['Offers',2,34],['Hires',1,24]];
+const M=['Time to fill starts counting from approval.','Source mix: track which channels bring applicants.','Shortlist rate: 40 of 200, or 20%.','Interview rate: 12 of 40, or 30%.','Offer acceptance rate: 1 of 2, or 50%.','Time to fill: 42 days, from approval to joining. Quality of hire can only be judged later, using HRIS data.'];
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${s[0]}`;b.onclick=()=>go(i);$('steps').append(b)});
+$('funnel').innerHTML=F.map(f=>`<div class="bar" style="width:${f[2]}%">${f[0]}: ${f[1]}</div>`).join('');
+function go(i){const s=S[i];
+[...$('steps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+$('info').innerHTML=`<h3>${s[0]} (${s[1]})</h3><p>${s[2]}</p><p><strong>ATS records:</strong> ${s[3]}</p>`;
+[...$('funnel').children].forEach((b,j)=>b.style.opacity=j<i?1:.18);
+$('metric').textContent=M[i]}
+/* name, years, SQL, MBA, gap, later rating */
+const C=[['Arjun',4,1,0,0,4],['Meera',6,1,1,0,3],['Farhan',2,1,0,0,5],['Kavya',5,1,0,1,5],['Rohan',7,0,1,0,2],['Sana',3,0,0,0,4]];
+function screen(){const q=$('sql').checked,m=$('mba').checked,y=+$('yrs').value,g=$('gap').checked,yn=v=>v?'Yes':'No';let n=0,miss=[];
+$('tbl').innerHTML='<tr><th>Candidate</th><th>Years</th><th>SQL</th><th>MBA</th><th>Career gap</th><th>Result</th><th>Later rating</th></tr>'+C.map(c=>{const pass=c[1]>=y&&(!q||c[2])&&(!m||c[3])&&!(g&&c[4]);if(pass)n++;else if(c[5]>=4)miss.push(c[0]);
+return `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${yn(c[2])}</td><td>${yn(c[3])}</td><td>${yn(c[4])}</td><td class="${pass?'ok':'no'}">${pass?'Shortlisted':'Rejected'}</td><td>${c[5]} of 5</td></tr>`}).join('');
+$('verdict').innerHTML=`${n} of ${C.length} shortlisted. `+(miss.length?`<span class="no">Strong people rejected: ${miss.join(', ')}.</span>`:'<span class="ok">No strong candidate was rejected, but check how much screening work remains.</span>')}
+['sql','mba','yrs','gap'].forEach(id=>$(id).onchange=screen);
+go(0);screen();
+</script></body></html>
